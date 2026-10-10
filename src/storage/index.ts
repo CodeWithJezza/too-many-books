@@ -246,6 +246,8 @@ export interface NewWorkDetails {
   pageCount?: number
   coverUrl?: string
   openLibrary?: string
+  /** AniList series id, when intake already found the series there. */
+  anilist?: string
   isbn?: string[]
 }
 
@@ -308,6 +310,7 @@ export async function resolveGroupWithReceipt(input: ResolveInput, store: Librar
           libby: libbyIds,
           isbn: [...new Set([...isbns, ...(input.details?.isbn ?? [])])],
           openLibrary: input.details?.openLibrary ? [input.details.openLibrary] : undefined,
+          anilist: input.details?.anilist ? [input.details.anilist] : undefined,
         },
       })) as number
     } else {
@@ -387,6 +390,7 @@ export interface WorkEdit {
   tags: string[]
   series?: { name: string; position: number }
   pageCount?: number
+  description?: string
   wantToRead: boolean
 }
 
@@ -409,6 +413,7 @@ export async function saveWorkEdits(workId: number, edit: WorkEdit, readings: Re
       tags: [...new Set(edit.tags.map((t) => t.trim()).filter(Boolean))],
       series: edit.series?.name.trim() ? { name: edit.series.name.trim(), position: edit.series.position } : undefined,
       pageCount: edit.pageCount,
+      description: edit.description?.trim() || undefined,
       shelves: edit.wantToRead ? [...others, 'want'] : others,
     }
     await store.works.put(next)
@@ -440,6 +445,18 @@ export async function saveWorkEdits(workId: number, edit: WorkEdit, readings: Re
         else await store.loans.add(l)
       } else if (own) await store.loans.delete(own.id!)
     }
+  })
+}
+
+/** Keeps a description, and remembers which catalog entries it came from so the next lookup needs one call, not two. */
+export async function saveDescription(workId: number, text: string, found: { openLibrary?: string; anilist?: string } = {}, store: LibraryDB = db): Promise<void> {
+  const w = await store.works.get(workId)
+  if (!w) throw new Error('That book no longer exists')
+  const ids = w.externalIds ?? {}
+  const add = (cur: string[] | undefined, v?: string) => (v ? [...new Set([...(cur ?? []), v])] : cur)
+  await store.works.update(workId, {
+    description: text.trim() || undefined,
+    externalIds: { ...ids, openLibrary: add(ids.openLibrary, found.openLibrary), anilist: add(ids.anilist, found.anilist) },
   })
 }
 

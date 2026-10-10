@@ -19,8 +19,10 @@ export interface Work {
   series?: { name: string; position: number }
   pageCount?: number
   coverUrl?: string
+  /** A short blurb. Saved only when the reader keeps one found online or types their own. */
+  description?: string
   /** Identifiers of every edition met, used to recognise the Work on later imports. */
-  externalIds?: { openLibrary?: string[]; isbn?: string[]; libby?: string[]; goodreads?: string[] }
+  externalIds?: { openLibrary?: string[]; anilist?: string[]; isbn?: string[]; libby?: string[]; goodreads?: string[] }
   /** Manual shelves: 'want' plus any custom shelf ids. Currently reading and Read are derived. */
   shelves: string[]
   /** Demo content only; removed when the reader imports or adds their own library. */

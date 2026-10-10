@@ -86,7 +86,7 @@ function GroupRow({ group, dismissed, onResolved, onDismissed }: { group: InboxG
   const tail = makesNewWork ? (picked.length ? picked : suggested.length ? [`${suggested.length} genres suggested`] : ['genres, form, series']) : []
   const detailsLabel = `Details: ${[formatLabel, ...tail].join(', ')}`
   const details = makesNewWork
-    ? { genres, tags, series: seriesOn ? volume : undefined, pageCount: hit?.pageCount, coverUrl: hit?.coverUrl, openLibrary: hit?.key, isbn: hit?.isbns }
+    ? { genres, tags, series: seriesOn ? volume : undefined, pageCount: hit?.pageCount, coverUrl: hit?.coverUrl, openLibrary: hit?.key, anilist: seriesHit?.key.replace('anilist:', ''), isbn: hit?.isbns }
     : undefined
 
   async function resolve(input: ResolveInput, what: string) {

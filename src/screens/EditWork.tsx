@@ -62,6 +62,7 @@ export function EditWork({ id, onClose, onDeleted, onDirty, leaveRequested, onLe
   const [seriesName, setSeriesName] = useState('')
   const [seriesPos, setSeriesPos] = useState('')
   const [pages, setPages] = useState('')
+  const [description, setDescription] = useState('')
   const [want, setWant] = useState(false)
   const [readings, setReadings] = useState<ReadingForm[]>([])
   const [saving, setSaving] = useState(false)
@@ -79,6 +80,7 @@ export function EditWork({ id, onClose, onDeleted, onDirty, leaveRequested, onLe
     setSeriesName(detail.series?.name ?? '')
     setSeriesPos(detail.series ? String(detail.series.position) : '')
     setPages(detail.pageCount ? String(detail.pageCount) : '')
+    setDescription(detail.description ?? '')
     setWant(detail.shelves.includes('want'))
     setReadings(detail.readings.map((r) => {
       const mine = detail.loans.find((l) => l.source === 'manual' && l.readingId === r.id)
@@ -93,7 +95,7 @@ export function EditWork({ id, onClose, onDeleted, onDirty, leaveRequested, onLe
     setReady(true)
   }, [detail, ready])
 
-  const snapshot = JSON.stringify({ title, author, genres, tags, tagText, seriesName, seriesPos, pages, want, readings })
+  const snapshot = JSON.stringify({ title, author, genres, tags, tagText, seriesName, seriesPos, pages, description, want, readings })
   useEffect(() => { if (ready && initial === '') setInitial(snapshot) }, [ready, initial, snapshot])
   const dirty = ready && initial !== '' && snapshot !== initial
   useEffect(() => { onDirty(dirty) }, [dirty, onDirty])
@@ -140,7 +142,7 @@ export function EditWork({ id, onClose, onDeleted, onDirty, leaveRequested, onLe
       await saveWorkEdits(id, {
         title, author, genres, tags: tagText.trim() ? [...tags, tagText.trim()] : tags,
         series: seriesName.trim() ? { name: seriesName, position: Number(seriesPos) } : undefined,
-        pageCount: pages ? Number(pages) : undefined, wantToRead: want,
+        pageCount: pages ? Number(pages) : undefined, description, wantToRead: want,
       }, edits)
       onClose()
     } catch (e) {
@@ -213,6 +215,10 @@ export function EditWork({ id, onClose, onDeleted, onDirty, leaveRequested, onLe
               <button type="button" className="btn-link inline" onClick={() => { const v = parseVolume(title)!; setSeriesName(v.name); setSeriesPos(String(v.position)) }}>Use “{parseVolume(title)!.name} #{parseVolume(title)!.position}”</button> as the series, from the title.
             </p>
           )}
+          <div className="field">
+            <label className="label" htmlFor="e-desc">Description</label>
+            <textarea id="e-desc" className="input" rows={4} placeholder="Optional. You can also find one from the book's page." value={description} onChange={(e) => setDescription(e.target.value)} />
+          </div>
           {(!posOk || !pagesOk) && <p className="form-error" role="alert">{!posOk ? (seriesPos === '' ? 'Enter the book’s position in the series, such as 2 or 2.5, or clear the series name.' : 'Series position must be a number, such as 2 or 2.5.') : 'Pages must be a whole number.'}</p>}
 
           <label className="check">
