@@ -230,10 +230,10 @@ export function Inbox({ onOpenStats }: { onOpenStats: () => void }) {
   const pendingGroups = useMemo(() => buildGroups(pending ?? [], works), [pending, works])
   const dismissedGroups = useMemo(() => buildGroups(dismissed ?? [], works), [dismissed, works])
   const clean = pendingGroups.filter(isClean)
-  const recap = [
+  const parts = [
     [outcomes.finished, 'finished'], [outcomes['marked did not finish'], 'did not finish'], [outcomes['on Want to read'], 'want to read'], [outcomes.linked, 'linked to books you had'], [outcomes.goodreads, 'from Goodreads'],
-  ].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(', ')
-  const recapLine = `${sorted} sorted${recap ? `: ${recap}` : ''}.`
+  ].filter(([n]) => n)
+  const recapLine = parts.length === 1 && sorted > 1 ? `All ${sorted} ${parts[0][1]}.` : `${sorted} sorted${parts.length ? `: ${parts.map(([n, l]) => `${n} ${l}`).join(', ')}` : ''}.`
   const groups = view === 'pending' ? pendingGroups : dismissedGroups
   const rowCount = groups.length + ((view === 'pending' ? grPending : grDismissed)?.length ?? 0)
 

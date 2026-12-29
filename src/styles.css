@@ -192,8 +192,10 @@ button.jacket { display: grid; }
   .shelf-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; }
   .wall { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 24px 12px; }
   .search { flex-basis: 100%; }
-  .select { flex: 1; }
-  .select select { width: 100%; }
+  .select { flex: 1 1 40%; min-width: 0; }
+  .select.lbl { flex-basis: 40%; }
+  .select.lbl select, .select select { flex: 1; min-width: 0; width: 100%; }
+  .lib-more .btn-link { flex-basis: 100%; }
   .panel { width: 100vw; padding-bottom: 32px; }
 }
 
@@ -545,3 +547,6 @@ button.mix-cell[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ink); }
 
 .work-desc { margin-top: 18px; }
 .desc-text { font-size: 16px; line-height: 1.5; max-width: 62ch; white-space: pre-line; }
+/* Inbox row: link buttons align optically with the text column, and format sits apart from the genre pills. */
+.ib-genres .btn-link { margin-left: -8px; }
+.ib-details .segmented { margin-bottom: 6px; }
